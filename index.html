@@ -7,22 +7,30 @@
   <script src="https://unpkg.com/html5-qrcode"></script>
   <style>
     body {
-      font-family: sans-serif;
+      font-family: Arial, sans-serif;
       max-width: 500px;
       margin: 20px auto;
       padding: 15px;
       text-align: center;
+      color: #222;
+    }
+    h2 {
+      margin-bottom: 12px;
     }
     #reader {
       width: 100%;
       margin-bottom: 15px;
+      border-radius: 8px;
+      overflow: hidden;
     }
     input {
       width: 100%;
       padding: 12px;
-      margin: 8px 0;
+      margin: 8px 0 14px 0;
       font-size: 16px;
       box-sizing: border-box;
+      border: 1px solid #ccc;
+      border-radius: 6px;
     }
     #status {
       font-weight: bold;
@@ -33,6 +41,7 @@
       background: #f4f6f8;
       padding: 12px;
       border-radius: 8px;
+      border: 1px solid #e0e4e8;
     }
   </style>
 </head>
@@ -40,10 +49,10 @@
   <h2>Leitor de Pranchas Plotadas</h2>
   <input type="text" id="usuario" placeholder="Seu nome (ex: Marcelo)" />
   <div id="reader"></div>
-  <div id="status">Aponte a câmera para o QR Code da prancha</div>
+  <div id="status">Iniciando câmera...</div>
 
   <script>
-    const WEBHOOK_URL = https://script.google.com/macros/s/AKfycbyk2ACbW7ToouS4nODeSCz5tupe01jYm62xmOqQ2WoBgA48ONFLVPLvijkfa--QiT0/exec;
+    const WEBHOOK_URL = "COLE_AQUI_A_URL_DO_SEU_GOOGLE_APPS_SCRIPT";
     let bloqueado = false;
 
     function onScanSuccess(decodedText) {
@@ -52,48 +61,63 @@
 
       try {
         const dados = JSON.parse(decodedText);
-        dados.usuario = document.getElementById("usuario").value || "Operador";
-        document.getElementById("status").innerText = "Enviando dados para a planilha...";
+        dados.acao = "ler";
+        dados.usuario = document.getElementById("usuario").value.trim() || "Operador";
+
+        document.getElementById("status").innerText = "Enviando leitura para a planilha...";
 
         fetch(WEBHOOK_URL, {
           method: "POST",
           mode: "no-cors",
           body: JSON.stringify(dados)
-        }).then(() => {
-          document.getElementById("status").innerText =
-            "PRANCHA REGISTRADA\n" +
-            "Projeto: " + dados.projeto + " | Fase: " + dados.fase + "\n" +
-            "Disciplina: " + dados.disciplina + " | Pav.: " + dados.pavimento + "\n" +
-            "Prancha: " + dados.prancha + " (" + dados.tipo + ") - Rev: " + dados.revisao + "\n" +
-            "Operador: " + dados.usuario;
+        })
+          .then(() => {
+            document.getElementById("status").innerText =
+              "PRANCHA REGISTRADA\n" +
+              "Projeto: " + (dados.projeto || "N/A") + " | Fase: " + (dados.fase || "N/A") + "\n" +
+              "Disciplina: " + (dados.disciplina || "N/A") + " | Pav.: " + (dados.pavimento || "N/A") + "\n" +
+              "Prancha: " + (dados.prancha || "N/A") + " (" + (dados.tipo || "N/A") + ") - Rev: " + (dados.revisao || "N/A") + "\n" +
+              "Operador: " + dados.usuario;
 
-          setTimeout(() => { bloqueado = false; }, 2500);
-        });
+            setTimeout(() => {
+              bloqueado = false;
+            }, 2500);
+          })
+          .catch(() => {
+            document.getElementById("status").innerText = "Erro de conexão ao enviar para a planilha.";
+            bloqueado = false;
+          });
       } catch (err) {
-        document.getElementById("status").innerText = "QR Code nao reconhecido.";
+        document.getElementById("status").innerText = "QR Code não reconhecido.";
         bloqueado = false;
       }
     }
 
-  const html5QrCode = new Html5Qrcode("reader");
+    const html5QrCode = new Html5Qrcode("reader");
 
-Html5Qrcode.getCameras().then(cameras => {
-  if (!cameras || cameras.length === 0) {
-    document.getElementById("status").innerText = "Nenhuma câmera encontrada neste dispositivo.";
-    return;
-  }
+    Html5Qrcode.getCameras()
+      .then((cameras) => {
+        if (!cameras || cameras.length === 0) {
+          document.getElementById("status").innerText = "Nenhuma câmera encontrada neste dispositivo.";
+          return;
+        }
 
-  html5QrCode.start(
-    { facingMode: "environment" },
-    { fps: 10, qrbox: 250 },
-    onScanSuccess,
-    () => {}
-  ).catch(err => {
-    document.getElementById("status").innerText = "Erro ao iniciar câmera: " + err;
-  });
-}).catch(err => {
-  document.getElementById("status").innerText = "Permissão ou acesso à câmera bloqueado: " + err;
-});
+        document.getElementById("status").innerText = "Aponte a câmera para o QR Code da prancha";
+
+        html5QrCode
+          .start(
+            { facingMode: "environment" },
+            { fps: 10, qrbox: 250 },
+            onScanSuccess,
+            () => {}
+          )
+          .catch((err) => {
+            document.getElementById("status").innerText = "Erro ao iniciar câmera: " + err;
+          });
+      })
+      .catch((err) => {
+        document.getElementById("status").innerText = "Permissão ou acesso à câmera bloqueado: " + err;
+      });
   </script>
 </body>
 </html>
