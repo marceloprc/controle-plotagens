@@ -132,13 +132,13 @@
       }
     }
 
-    function normalizarTextoOCR(textoBruto) {
-      return textoBruto
-        .toUpperCase()
-        .replace(/[–—−_]/g, "-")
-        .replace(/\s*-\s*/g, "-")
-        .replace(/[^A-Z0-9\-\n ]/g, " ");
-    }
+function normalizarTextoOCR(textoBruto) {
+  return textoBruto
+    .toUpperCase()
+    .replace(/[–—−_]/g, "-")
+    .replace(/\s*-\s*/g, "-")
+    .replace(/[^A-Z0-9\-\n ]/g, " ");
+}
 
     function extrairDadosPrancha(textoBruto) {
       const limpo = normalizarTextoOCR(textoBruto);
