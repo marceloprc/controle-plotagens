@@ -75,8 +75,25 @@
       }
     }
 
-    const html5QrCode = new Html5Qrcode("reader");
-    html5QrCode.start({ facingMode: "environment" }, { fps: 10, qrbox: 250 }, onScanSuccess);
+  const html5QrCode = new Html5Qrcode("reader");
+
+Html5Qrcode.getCameras().then(cameras => {
+  if (!cameras || cameras.length === 0) {
+    document.getElementById("status").innerText = "Nenhuma câmera encontrada neste dispositivo.";
+    return;
+  }
+
+  html5QrCode.start(
+    { facingMode: "environment" },
+    { fps: 10, qrbox: 250 },
+    onScanSuccess,
+    () => {}
+  ).catch(err => {
+    document.getElementById("status").innerText = "Erro ao iniciar câmera: " + err;
+  });
+}).catch(err => {
+  document.getElementById("status").innerText = "Permissão ou acesso à câmera bloqueado: " + err;
+});
   </script>
 </body>
 </html>
