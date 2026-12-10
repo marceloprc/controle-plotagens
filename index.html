@@ -129,7 +129,6 @@
     const statusEl = document.getElementById("status");
     const debugEl = document.getElementById("debugTexto");
 
-    // Padrão esperado: PROJETO-DISCIPLINA-FASE-PRANCHA-TIPO-PAVIMENTO-REV
     const PADRAO_PRANCHA = /\b([A-Z0-9]{2,6})-([A-Z0-9]{2,5})-([A-Z0-9]{1,4})-([A-Z0-9]{2,6})-([A-Z0-9]{2,5})-([A-Z0-9]{1,5})-(R[O0-9]{1,3})\b/i;
 
     async function iniciarCamera() {
@@ -162,12 +161,16 @@
       const match = limpo.match(PADRAO_PRANCHA);
       if (!match) return null;
 
-      const projeto = match[1];
-      const disciplina = match[2];
-      const fase = match[3];
-      const prancha = match[4];
-      const tipo = match[5];
-      const pavimento = match[6];
+      const projeto = match[1].toUpperCase();
+      const disciplina = match[2].toUpperCase();
+      const fase = match[3].toUpperCase();
+      const prancha = match[4].toUpperCase();
+      const tipo = match[5].toUpperCase();
+
+      let pavimento = match[6].toUpperCase();
+      if (pavimento === "188" || pavimento === "155") {
+        pavimento = "1SS";
+      }
 
       let revisao = match[7].toUpperCase();
       if (/^R[O0-9]+$/.test(revisao)) {
